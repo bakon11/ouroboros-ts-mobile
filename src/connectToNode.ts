@@ -6,12 +6,13 @@ import { syncAndAcquire } from './funcs/syncAndAcquire';
 import { WebSocketServer, WebSocket } from 'ws';
 import { logger } from "./utils/Logger";
 
-logger.log("This is a demo of Harmionic Labs Ouroboros Mini Protocols TS library with WebSocket server running on a mobile phone.")
-logger.log("You can connect to the WebSocket server from your mobile app using a WebSocket client and receive real-time updates from the Cardano network.");
-logger.log("You can actually run this directly in your mobile applicaiton if build using technologies like React Native, Ionic, Cordova, or Electron.");
-logger.log("Paired with Harmonics other librariers like Buildooor and cardano-ledger-ts, you don't have the need for third party wallets anymore to create transactions, wallets and interact with the Cardano blockchain.")
-logger.log("The future of mobile DECENTRALIZATION IS HERE.");
-
+console.log("\n\n")
+console.log("This is a demo of Harmonic Labs Ouroboros Mini Protocols TS library with WebSocket server running on a mobile phone.")
+console.log("You can connect to the WebSocket server from your mobile app using a WebSocket client and receive real-time updates from the Cardano network.");
+console.log("You can actually run this directly in your mobile applicaiton if build using technologies like React Native, Ionic, Cordova, or Electron.");
+console.log("Paired with Harmonics other librariers like Buildooor and cardano-ledger-ts, you don't have the need for third party wallets anymore to create transactions, wallets and interact with the Cardano blockchain.")
+console.log("The future of mobile DECENTRALIZATION IS HERE.");
+console.log("\n\n")
 export async function connectToNode()
 {
 
@@ -24,23 +25,23 @@ export async function connectToNode()
     const clients = new Set<WebSocket>();
     
     wss.on('listening', () => {
-        logger.info(`WebSocket server is listening on ws://localhost:${WEBSOCKET_PORT}`);
+        console.log(`WebSocket server is listening on ws://localhost:${WEBSOCKET_PORT}`);
     });
 
     // Handle WebSocket connections
     wss.on('connection', (ws: WebSocket) => {
-      logger.debug('New WebSocket client connected');
+        console.log('New WebSocket client connected');
       clients.add(ws);
     
       // Handle WebSocket client disconnection
       ws.on('close', () => {
-        logger.debug('WebSocket client disconnected');
+        console.log('WebSocket client disconnected');
         clients.delete(ws);
       });
     
       // Handle WebSocket errors
       ws.on('error', (error: Error) => {
-        logger.error('WebSocket error:', error);
+        console.log('WebSocket error:', error);
         console.log("WebSocket Renderer error: ", error.message);
         clients.delete(ws);
       });
@@ -59,7 +60,7 @@ export async function connectToNode()
     // Create IPC socket client
     const mplexer = new Multiplexer({
         connect: () => {
-            logger.info(`Attempt connection to preprod-node.play.dev.cardano.org:3001`);
+            console.log(`Attempt connection to preprod-node.play.dev.cardano.org:3001`);
             return connect({
                 host: "preprod-node.play.dev.cardano.org",
                 port: 3001,
@@ -67,14 +68,14 @@ export async function connectToNode()
         },
         protocolType: "node-to-node",
         initialListeners: {
-            error: [ logger.error ],
-            [MiniProtocol.Handshake]: [ payload => logger.debug(`Received handshake: ` + toHex( payload )) ]
+            error: [ console.log ],
+            [MiniProtocol.Handshake]: [ payload => console.log(`Received handshake: ` + toHex( payload )) ]
         }
     });
     
     // Handle IPC socket errors
     mplexer.on("error", err => {
-        logger.error("mplexer error: ", err);
+        console.log("mplexer error: ", err);
         // process.exit(1);
     });
 
@@ -96,11 +97,11 @@ export async function connectToNode()
     const chainSyncClient = new ChainSyncClient( mplexer );
     const lsqClient = new LocalStateQueryClient( mplexer );
     chainSyncClient.on("error", err => {
-        logger.error("chainSyncClient error: ", err);
+        console.log("chainSyncClient error: ", err);
         // process.exit(1);
     });
     lsqClient.on("error", err => {
-        logger.error("lsqClient error: ", err);
+        console.log("lsqClient error: ", err);
         // process.exit(1);
     });
     let tip = await syncAndAcquire( chainSyncClient, lsqClient, 1 );
@@ -112,7 +113,7 @@ export async function connectToNode()
         Cbor.encode( rollForward.data ).toBuffer();
         */
         tip = rollForward.tip.point;
-        logger.log("rollForward", rollForward.toCbor().toString());
+        console.log("rollForward", rollForward.toCbor().toString());
         
         // Relay data to all connected WebSocket clients
         clients.forEach((client: WebSocket) => {
@@ -127,7 +128,7 @@ export async function connectToNode()
         
         tip = rollBack.tip.point;
         const hashStr = toHex( rollBack.point.blockHeader.hash );
-        logger.log("rollBack", hashStr);
+        console.log("rollBack", hashStr);
     });
 
     while( true )
