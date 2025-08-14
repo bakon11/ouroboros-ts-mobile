@@ -57,7 +57,7 @@ export async function connectToNode()
         console.log(`WebSocket server running on ws://localhost:${WEBSOCKET_PORT}`);
     });    
 
-    // Create IPC socket client
+    // Create N2N client
     const mplexer = new Multiplexer({
         connect: () => {
             console.log(`Attempt connection to preprod-node.play.dev.cardano.org:3001`);
@@ -79,7 +79,7 @@ export async function connectToNode()
         // process.exit(1);
     });
 
-    // Handle incoming data from IPC socket
+    // forward data to connected clients on websocket
     /*
     mplexer.on('data', (data: Buffer) => {
         const message = data.toString();
@@ -107,13 +107,14 @@ export async function connectToNode()
     let tip = await syncAndAcquire( chainSyncClient, lsqClient, 1 );
     
     chainSyncClient.on("rollForward", rollForward => {
-        /*
+        
         const blockData: Uint8Array = rollForward.toCborBytes ?
         rollForwardBytesToBlockData( rollForward.toCborBytes(), rollForward.data ) : 
         Cbor.encode( rollForward.data ).toBuffer();
-        */
+        
         tip = rollForward.tip.point;
-        console.log("rollForward", rollForward.toCbor().toString());
+        
+        console.log("tip", tip),
         
         // Relay data to all connected WebSocket clients
         clients.forEach((client: WebSocket) => {
@@ -136,4 +137,37 @@ export async function connectToNode()
         void await chainSyncClient.requestNext();
     }
 }
+
+function rollForwardBytesToBlockData( bytes: Uint8Array, defaultCborObj: CborObj ): Uint8Array
+{
+    let cbor: CborObj | LazyCborObj
+    
+    try 
+	{
+        cbor = Cbor.parse( bytes );
+    }
+    catch 
+	{
+        return Cbor.encode( defaultCborObj ).toBuffer();
+    }
+    
+    if(!(
+        cbor instanceof CborArray &&
+        cbor.array[1] instanceof CborTag && 
+        cbor.array[1].data instanceof CborBytes
+    ))
+    {
+        return Cbor.encode( defaultCborObj ).toBuffer();
+    }
+
+    cbor = Cbor.parseLazy( cbor.array[1].data.buffer );
+
+    if(!( cbor instanceof LazyCborArray ))
+    {
+        return Cbor.encode( defaultCborObj ).toBuffer();
+    }
+
+    return cbor.array[1];
+}
+
 connectToNode()
