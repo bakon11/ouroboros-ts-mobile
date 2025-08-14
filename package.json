@@ -1,0 +1,36 @@
+{
+  "name": "ouroboros-ts-mobile",
+  "version": "1.0.0",
+  "description": "ouroboros-miniptotocols-ts running on mobile",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "type": "module",
+  "resolutions": {
+    "bun-types": "canary"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "buidl": "npm run build",
+    "build": "rm -rf ./dist && npm run build:light",
+    "build:light": "tsc --project ./tsconfig.json && tsc-alias -p ./tsconfig.json",
+    "test": "jest",
+    "clear-jest": "jest --clearCache",
+    "tsc": "tsc"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/ws": "^8.18.1",
+    "tsc-alias": "^1.8.16",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "@harmoniclabs/cardano-ledger-ts": "^0.4.0-dev15",
+    "@harmoniclabs/ouroboros-miniprotocols-ts": "^0.0.5-dev3",
+    "net": "^1.0.2",
+    "picocolors": "^1.1.1",
+    "ws": "^8.18.3"
+  }
+}
